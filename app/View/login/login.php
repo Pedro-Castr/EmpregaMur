@@ -10,11 +10,20 @@
         <label for="senha" class="form-label">Senha</label>
         <input type="password" class="form-control" id="senha" name="senha" required>
       </div>
-      <div class="text-end mb-3">
-        <a href="<?= baseUrl() ?>Login/esqueciASenha" class="link-secondary" style="font-size: 0.9rem;">Esqueci minha senha</a>
-      </div>
-      <button type="submit" class="btn btn-primary w-100">Entrar</button>
+      <button type="submit" class="btn btn-primary w-100 mt-3">Entrar</button>
     </form>
+
+    <!-- Acesso rápido para quem está conhecendo o projeto -->
+    <div class="border-top mt-4 pt-3 text-center">
+      <small class="text-muted d-block mb-2">Só quer conhecer o sistema? Entre com uma conta de demonstração:</small>
+      <?php foreach (['Candidato' => CONTAS_DEMO[0], 'Empresa' => CONTAS_DEMO[1]] as $rotulo => $email): ?>
+        <form action="<?= baseUrl() ?>login/signIn" method="POST" class="d-inline">
+          <input type="hidden" name="email" value="<?= $email ?>">
+          <input type="hidden" name="senha" value="<?= SENHA_DEMO ?>">
+          <button type="submit" class="btn btn-outline-primary btn-sm m-1">Entrar como <?= $rotulo ?></button>
+        </form>
+      <?php endforeach; ?>
+    </div>
     <div class="text-center mt-3">
       <small>Não tem uma conta? <a href="<?= baseUrl() ?>cadastro">Cadastre-se</a></small>
     </div>

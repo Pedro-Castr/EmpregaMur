@@ -1,3 +1,5 @@
+USE empregamur;
+
 /* Insert na tabela de cargos */
 INSERT INTO cargo (descricao) VALUES
 ('Auxiliar Administrativo'),
@@ -30,8 +32,8 @@ INSERT INTO escolaridade (descricao) VALUES
 ('Doutorado');
 
 /* Insert do usuário administrador */
-INSERT INTO usuario (nome, login, senha, tipo) VALUES
-("Administrador", "empregamurADM", "fasm@2025", "AD");
+INSERT INTO usuario (usuario_id, nome, login, senha, tipo) VALUES
+(1, "Administrador", "empregamurADM", NULL, "AD");
 
 /* Insert do termo de uso padrão */
 INSERT INTO termodeuso (textoTermo, statusRegistro, rascunho, usuario_id) VALUES

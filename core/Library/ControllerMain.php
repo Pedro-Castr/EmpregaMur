@@ -54,6 +54,69 @@ class ControllerMain
     }
 
     /**
+     * exigeLogin - Interrompe a requisição se não houver usuário logado (do tipo informado)
+     *
+     * @param string|null $tipo PF ou PJ
+     * @return void
+     */
+    protected function exigeLogin($tipo = null)
+    {
+        if (!Session::get("userId")) {
+            Redirect::page("login", ["toast" => ["tipo" => "error", "mensagem" => "Faça login para continuar"]]);
+            exit;
+        }
+
+        if ($tipo !== null && Session::get("userTipo") !== $tipo) {
+            $this->negaAcesso();
+        }
+    }
+
+    /**
+     * exigeDono - Interrompe a requisição se o registro não pertencer ao usuário logado
+     *
+     * @param array $registro
+     * @param string $campo
+     * @param mixed $idDono
+     * @return void
+     */
+    protected function exigeDono($registro, $campo, $idDono)
+    {
+        if (empty($registro) || empty($idDono) || (string)($registro[$campo] ?? '') !== (string)$idDono) {
+            $this->negaAcesso();
+        }
+    }
+
+    /**
+     * exigeCurriculo - Exige um candidato logado com currículo e retorna o currículo
+     *
+     * @return array
+     */
+    protected function exigeCurriculo()
+    {
+        $this->exigeLogin("PF");
+
+        $curriculo = (new \App\Model\CurriculoModel())->getByPessoaFisicaId(Session::get("pessoa_fisica_id"));
+
+        if (empty($curriculo)) {
+            Redirect::page("perfil", ["toast" => ["tipo" => "error", "mensagem" => "Cadastre seu currículo primeiro"]]);
+            exit;
+        }
+
+        return $curriculo;
+    }
+
+    /**
+     * negaAcesso
+     *
+     * @return never
+     */
+    protected function negaAcesso()
+    {
+        Redirect::page("home", ["toast" => ["tipo" => "error", "mensagem" => "Você não tem permissão para isso"]]);
+        exit;
+    }
+
+    /**
      * loadModel
      *
      * @param string $nomeModel
@@ -110,7 +173,7 @@ class ControllerMain
 
         // carrega cabeçalho
         if ($exibeCabRodape) {
-            require_once $pathView . "Comuns" . DIRECTORY_SEPARATOR . "cabecalho.php";
+            require_once $pathView . "comuns" . DIRECTORY_SEPARATOR . "cabecalho.php";
         }
 
         // erros na validação do formulário
@@ -136,12 +199,12 @@ class ControllerMain
         if (file_exists($pathView . $nome . ".php")) {
             require_once $pathView . $nome . ".php";
         } else {
-            require_once $pathView . "Comuns" . DIRECTORY_SEPARATOR . "erros.php";
+            require_once $pathView . "comuns" . DIRECTORY_SEPARATOR . "erros.php";
         }
 
         // carrega rodapé
         if ($exibeCabRodape) {
-            require_once $pathView . "Comuns" . DIRECTORY_SEPARATOR . "rodape.php";
+            require_once $pathView . "comuns" . DIRECTORY_SEPARATOR . "rodape.php";
         }
     }
 }

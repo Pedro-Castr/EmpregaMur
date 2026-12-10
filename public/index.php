@@ -1,6 +1,9 @@
 <?php
 
-session_start();
+// Atrás do proxy do Render, o HTTPS é informado por este cabeçalho
+session_start([
+    'cookie_secure' => ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https',
+]);
 
 use Core\Library\Ambiente;
 use Core\Library\Routes;
@@ -10,7 +13,7 @@ use Core\Library\Routes;
 defined('PATHAPP') || define("PATHAPP", ".." . DIRECTORY_SEPARATOR);
 
 require_once PATHAPP . "vendor" . DIRECTORY_SEPARATOR . "autoload.php";
-require_once PATHAPP . "app" . DIRECTORY_SEPARATOR . "config" . DIRECTORY_SEPARATOR . "Constants.php";
+require_once PATHAPP . "app" . DIRECTORY_SEPARATOR . "Config" . DIRECTORY_SEPARATOR . "Constants.php";
 
 // seta time zone
 date_default_timezone_set(DEFAULT_TIME_ZONE);

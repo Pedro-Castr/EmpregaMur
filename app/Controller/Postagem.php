@@ -18,6 +18,12 @@ class Postagem extends ControllerMain
 
     public function form($action, $id)
     {
+        $this->exigeLogin();
+
+        if ($action == "update") {
+            $this->exigeDono($this->model->getById($id), 'usuario_id', Session::get("userId"));
+        }
+
         $dados = $this->model->getById($id);
 
         return $this->loadView("sistema/formPostagem", $dados);
@@ -30,23 +36,28 @@ class Postagem extends ControllerMain
      */
     public function insert()
     {
+        $this->exigeLogin();
+
         $post = $this->request->getPost();
+        $post['usuario_id'] = Session::get("userId");
+        unset($post['postagem_id']);
 
-        // Verifica se uma imagem foi enviada
-        if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] === UPLOAD_ERR_OK) {
-            $fotoTmp = $_FILES['imagem']['tmp_name'];
-            $fotoBinaria = file_get_contents($fotoTmp); // lê como binário
+        $imagem = lerImagemEnviada('imagem');
 
-            $post['imagem'] = $fotoBinaria;
-        } else {
-            $post['imagem'] = null;
+        if ($imagem === false) {
+            return Redirect::page($this->controller . "/form/insert/0", [
+                "toast" => ["tipo" => "error", "mensagem" => "Envie uma imagem JPG, PNG, GIF ou WEBP de até 2 MB"]
+            ]);
         }
+
+        $post['imagem'] = $imagem;
 
         if ($this->model->insert($post)) {
             return Redirect::page("Home", [
                 "toast" => ["tipo" => "success", "mensagem" => "Postagem feita com sucesso"]
             ]);
         } else {
+            unset($post['imagem']);
             Session::set('inputs', $post);
             return Redirect::page($this->controller . "/form/insert/0", [
                 "toast" => ["tipo" => "error", "mensagem" => "Erro ao criar postagem"]
@@ -61,18 +72,24 @@ class Postagem extends ControllerMain
      */
     public function update()
     {
-        $post = $this->request->getPost();
-        $files = $_FILES;
+        $this->exigeLogin();
 
-        // Se enviou um arquivo novo
-        if (isset($files['imagem']) && $files['imagem']['error'] === UPLOAD_ERR_OK) {
-            // Ler o conteúdo binário da imagem
-            $imagemBinaria = file_get_contents($files['imagem']['tmp_name']);
-            // Adicionar ao $post para atualizar no banco
-            $post['imagem'] = $imagemBinaria;
-        } else {
-            // Se não enviou arquivo novo, remove a imagem do post para não alterar
-            unset($post['imagem']);
+        $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['postagem_id'] ?? 0), 'usuario_id', Session::get("userId"));
+        $post['usuario_id'] = Session::get("userId");
+        unset($post['imagem']);
+
+        $imagem = lerImagemEnviada('imagem');
+
+        if ($imagem === false) {
+            return Redirect::page($this->controller . "/form/update/" . $post['postagem_id'], [
+                "toast" => ["tipo" => "error", "mensagem" => "Envie uma imagem JPG, PNG, GIF ou WEBP de até 2 MB"]
+            ]);
+        }
+
+        // Só altera a imagem se uma nova foi enviada
+        if ($imagem !== null) {
+            $post['imagem'] = $imagem;
         }
 
         if ($this->model->update($post)) {
@@ -91,7 +108,10 @@ class Postagem extends ControllerMain
      */
     public function delete()
     {
+        $this->exigeLogin();
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['postagem_id'] ?? 0), 'usuario_id', Session::get("userId"));
 
         if ($this->model->delete($post)) {
             return Redirect::page("perfil", [

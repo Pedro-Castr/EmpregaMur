@@ -21,6 +21,12 @@ class Escolaridade extends ControllerMain
 
     public function form($action, $id)
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
+        if ($action == "update") {
+            $this->exigeDono($this->model->getById($id), 'curriculum_id', $meuCurriculo['curriculum_id']);
+        }
+
         $NivelEscolaridadeModel = new NivelEscolaridadeModel();
         $CidadeModel = new CidadeModel();
 
@@ -45,7 +51,11 @@ class Escolaridade extends ControllerMain
      */
     public function insert()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $post['curriculum_id'] = $meuCurriculo['curriculum_id'];
+        unset($post['curriculum_escolaridade_id']);
 
         if (Validator::make($post, $this->model->validationRules)) {
             Session::set('inputs', $post);
@@ -82,7 +92,11 @@ class Escolaridade extends ControllerMain
      */
     public function update()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['curriculum_escolaridade_id'] ?? 0), 'curriculum_id', $meuCurriculo['curriculum_id']);
+        $post['curriculum_id'] = $meuCurriculo['curriculum_id'];
 
         if (Validator::make($post, $this->model->validationRules)) {
             Session::set('inputs', $post);
@@ -116,7 +130,10 @@ class Escolaridade extends ControllerMain
      */
     public function delete()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['curriculum_escolaridade_id'] ?? 0), 'curriculum_id', $meuCurriculo['curriculum_id']);
 
         if ($this->model->delete($post)) {
             return Redirect::page("perfil", [

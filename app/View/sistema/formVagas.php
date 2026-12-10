@@ -28,7 +28,7 @@ $request = new Request();
           <option value="">Selecione</option>
           <?php foreach ($dados['aCargos'] as $cargos): ?>
             <option value="<?= $cargos['cargo_id'] ?>" <?= ($cargos['cargo_id'] == setValor("cargo_id") ? 'selected' : '') ?>>
-              <?= $cargos['descricao'] ?>
+              <?= e($cargos['descricao']) ?>
             </option>
           <?php endforeach; ?>
         </select>

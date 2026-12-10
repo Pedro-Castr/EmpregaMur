@@ -9,7 +9,7 @@ $aStatusVaga = ["1" => "Pendente", "2" => "Ativa", "3" => "Fechada"];
     <div class="card-body">
       <!-- Nome e botões de configuração -->
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center m-3">
-        <h4 class="mb-3 mb-md-0"><?= $dados['vaga']['descricao'] ?></h4>
+        <h4 class="mb-3 mb-md-0"><?= e($dados['vaga']['descricao']) ?></h4>
 
         <div>
           <a href="<?= baseUrl() ?>Vagas/form/update/<?= $dados['vaga']['vaga_id'] ?>" class="btn btn-sm btn-outline-primary me-2 mb-2 mb-md-0">
@@ -29,7 +29,7 @@ $aStatusVaga = ["1" => "Pendente", "2" => "Ativa", "3" => "Fechada"];
       <div class="row gx-4 gy-3">
         <div class="col-md-12">
           <strong>Sobre a Vaga</strong>
-          <p class="text-muted m-2"><?= $dados['vaga']['sobreaVaga'] ?></p>
+          <p class="text-muted m-2"><?= e($dados['vaga']['sobreaVaga']) ?></p>
         </div>
 
         <div class="col-md-3">
@@ -78,7 +78,7 @@ $aStatusVaga = ["1" => "Pendente", "2" => "Ativa", "3" => "Fechada"];
                   <?php endif; ?>
 
                   <div>
-                    <strong><?= $candidato['nome'] ?></strong><br>
+                    <strong><?= e($candidato['nome']) ?></strong><br>
                     <small class="text-muted">
                       <?= date('d/m/Y H:i', strtotime($candidato['dateCandidatura'])) ?>
                     </small>
@@ -86,11 +86,11 @@ $aStatusVaga = ["1" => "Pendente", "2" => "Ativa", "3" => "Fechada"];
                 </div>
 
                 <div class="d-none d-md-flex">
-                  <a href="mailto:<?= $candidato['email'] ?>" target="_blank" class="btn btn-sm btn-outline-primary m-2">
+                  <a href="mailto:<?= e($candidato['email']) ?>" target="_blank" class="btn btn-sm btn-outline-primary m-2">
                     <i class="bi bi-envelope"></i> Enviar Email
                   </a>
 
-                  <a href="https://wa.me/55<?= $candidato['celular'] ?>" target="_blank" class="btn btn-sm btn-outline-success m-2">
+                  <a href="https://wa.me/55<?= e($candidato['celular']) ?>" target="_blank" class="btn btn-sm btn-outline-success m-2">
                     <i class="bi bi-whatsapp"></i> Enviar Mensagem
                   </a>
 
@@ -106,12 +106,12 @@ $aStatusVaga = ["1" => "Pendente", "2" => "Ativa", "3" => "Fechada"];
                   </button>
                   <ul class="dropdown-menu">
                     <li>
-                      <a class="dropdown-item" href="mailto:<?= $candidato['email'] ?>" target="_blank">
+                      <a class="dropdown-item" href="mailto:<?= e($candidato['email']) ?>" target="_blank">
                         <i class="bi bi-envelope"></i> Enviar Email
                       </a>
                     </li>
                     <li>
-                      <a class="dropdown-item" href="https://wa.me/55<?= $candidato['celular'] ?>" target="_blank">
+                      <a class="dropdown-item" href="https://wa.me/55<?= e($candidato['celular']) ?>" target="_blank">
                         <i class="bi bi-whatsapp"></i> Enviar Mensagem
                       </a>
                     </li>

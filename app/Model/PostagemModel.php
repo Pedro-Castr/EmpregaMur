@@ -8,6 +8,12 @@ class PostagemModel extends ModelMain
 {
     protected $table = "postagem";
     protected $primaryKey = "postagem_id";
+    protected $campos = [
+        "postagem_id",
+        "usuario_id",
+        "comentario",
+        "imagem",
+    ];
 
     public $validationRules = [
         "comentario"  => [

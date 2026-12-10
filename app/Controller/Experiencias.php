@@ -20,6 +20,12 @@ class Experiencias extends ControllerMain
 
     public function form($action, $id)
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
+        if ($action == "update") {
+            $this->exigeDono($this->model->getById($id), 'curriculum_id', $meuCurriculo['curriculum_id']);
+        }
+
         $CargoModel = new CargoModel();
         $curriculoModel = new CurriculoModel();
 
@@ -42,7 +48,11 @@ class Experiencias extends ControllerMain
      */
     public function insert()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $post['curriculum_id'] = $meuCurriculo['curriculum_id'];
+        unset($post['curriculum_experiencia_id']);
 
         // Retira os valores de fim caso a experiência seja atual
         if (isset($post['atual']) && $post['atual']) {
@@ -88,7 +98,11 @@ class Experiencias extends ControllerMain
      */
     public function update()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['curriculum_experiencia_id'] ?? 0), 'curriculum_id', $meuCurriculo['curriculum_id']);
+        $post['curriculum_id'] = $meuCurriculo['curriculum_id'];
 
         // Retira os valores de fim caso a experiência seja atual
         if (isset($post['atual']) && $post['atual']) {
@@ -132,7 +146,10 @@ class Experiencias extends ControllerMain
      */
     public function delete()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['curriculum_experiencia_id'] ?? 0), 'curriculum_id', $meuCurriculo['curriculum_id']);
 
         if ($this->model->delete($post)) {
             return Redirect::page("perfil", [

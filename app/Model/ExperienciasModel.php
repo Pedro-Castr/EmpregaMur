@@ -4,10 +4,22 @@ namespace App\Model;
 
 use Core\Library\ModelMain;
 
-class EXperienciasModel extends ModelMain
+class ExperienciasModel extends ModelMain
 {
     protected $table = "curriculum_experiencia";
     protected $primaryKey = "curriculum_experiencia_id";
+    protected $campos = [
+        "curriculum_experiencia_id",
+        "curriculum_id",
+        "inicioMes",
+        "inicioAno",
+        "fimMes",
+        "fimAno",
+        "estabelecimento",
+        "cargo_id",
+        "cargoDescricao",
+        "atividadesExercidas",
+    ];
 
     public $validationRules = [
         "inicioMes" => [

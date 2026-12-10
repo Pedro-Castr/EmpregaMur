@@ -64,7 +64,7 @@ if (!empty($dados['vagas'])) {
             <?php endif; ?>
           </div>
 
-          <h1 class="mt-3"><?= $dados['estabelecimento']['nome'] ?></h1>
+          <h1 class="mt-3"><?= e($dados['estabelecimento']['nome']) ?></h1>
         </div>
       </div>
 
@@ -107,7 +107,7 @@ if (!empty($dados['vagas'])) {
                   <div class="card-body">
                     <div class="d-flex justify-content-between flex-column flex-md-row">
                       <div>
-                        <h5 class="card-title mb-1"><?= $vaga['descricao'] ?></h5>
+                        <h5 class="card-title mb-1"><?= e($vaga['descricao']) ?></h5>
                         <p class="card-title mb-1">
                           <?= $aModalidade[$vaga['modalidade']] ?> - <?= $aVinculo[$vaga['vinculo']] ?>
                         </p>
@@ -134,11 +134,11 @@ if (!empty($dados['vagas'])) {
                   <div class="card-body">
                     <div class="d-flex justify-content-between flex-column flex-md-row">
                       <div>
-                        <h5 class="card-title mb-1"><?= $vaga['descricao'] ?></h5>
+                        <h5 class="card-title mb-1"><?= e($vaga['descricao']) ?></h5>
                         <p class="card-title mb-1">
                           <?= $aModalidade[$vaga['modalidade']] ?> - <?= $aVinculo[$vaga['vinculo']] ?>
                         </p>
-                        <p class="text-muted mb-1"><?= $vaga['sobreaVaga'] ?></p>
+                        <p class="text-muted mb-1"><?= e($vaga['sobreaVaga']) ?></p>
                         <small class="text-muted">
                           <?= date('d/m/Y', strtotime($vaga['dtInicio'])) ?> - <?= date('d/m/Y', strtotime($vaga['dtFim'])) ?>
                         </small>
@@ -162,11 +162,11 @@ if (!empty($dados['vagas'])) {
                   <div class="card-body">
                     <div class="d-flex justify-content-between flex-column flex-md-row">
                       <div>
-                        <h5 class="card-title mb-1"><?= $vaga['descricao'] ?></h5>
+                        <h5 class="card-title mb-1"><?= e($vaga['descricao']) ?></h5>
                         <p class="card-title mb-1">
                           <?= $aModalidade[$vaga['modalidade']] ?> - <?= $aVinculo[$vaga['vinculo']] ?>
                         </p>
-                        <p class="text-muted mb-1"><?= $vaga['sobreaVaga'] ?></p>
+                        <p class="text-muted mb-1"><?= e($vaga['sobreaVaga']) ?></p>
                         <small class="text-muted">
                           <?= date('d/m/Y', strtotime($vaga['dtInicio'])) ?> - <?= date('d/m/Y', strtotime($vaga['dtFim'])) ?>
                         </small>
@@ -205,7 +205,7 @@ if (!empty($dados['vagas'])) {
                     </div>
                     <!-- Nome e data da postagem -->
                     <div>
-                      <h6 class="mb-0"><?= $value['nome'] ?></h6>
+                      <h6 class="mb-0"><?= e($value['nome']) ?></h6>
                       <small class="text-muted">Postado em <?= date('d/m/Y H:i', strtotime($value['data_criacao'])) ?></small>
                     </div>
                   </div>
@@ -214,7 +214,7 @@ if (!empty($dados['vagas'])) {
                     <img src="<?= baseUrl() . 'post.php?id=' . $value['postagem_id'] ?>" class="img-fluid rounded imagem-post mb-3">
                   <?php endif; ?>
                   <!-- Comentário da postagem -->
-                  <p><?= $value['comentario'] ?></p>
+                  <p><?= e($value['comentario']) ?></p>
                 </div>
                 <!-- Botões da postagem -->
                 <div class=" p-2 d-flex justify-content-center gap-5">

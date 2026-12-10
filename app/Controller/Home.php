@@ -17,6 +17,6 @@ class Home extends ControllerMain
             'postagem' => $PostagemModel->getPostagens(),
         ];
 
-        return $this->loadView("Home", $dados);
+        return $this->loadView("home", $dados);
     }
 }

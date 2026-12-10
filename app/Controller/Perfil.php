@@ -10,7 +10,7 @@ use App\Model\CidadeModel;
 use App\Model\PessoaFisicaModel;
 use App\Model\EscolaridadeModel;
 use App\Model\NivelEscolaridadeModel;
-use App\Model\EXperienciasModel;
+use App\Model\ExperienciasModel;
 use App\Model\CargoModel;
 use App\Model\QualificacaoModel;
 use App\Model\EstabelecimentoModel;
@@ -110,7 +110,7 @@ class Perfil extends ControllerMain
                 'postagens' => $postagens
             ];
 
-            return $this->loadView("sistema\\Perfil-PF", $dados);
+            return $this->loadView("sistema/Perfil-PF", $dados);
         } else if (Session::get('userTipo') == 'PJ') {
             $userId = Session::get("userId");
             $dadosUsuario = $this->model->getByUserId($userId);
@@ -137,16 +137,22 @@ class Perfil extends ControllerMain
                 'postagens' => $postagens
             ];
 
-            return $this->loadView("sistema\\Perfil-PJ", $dados);
+            return $this->loadView("sistema/Perfil-PJ", $dados);
         }
     }
 
     public function form($action, $id)
     {
+        $this->exigeLogin();
+
+        // Cada usuário só edita o próprio perfil
+        $usuario = $this->model->getById(Session::get("userId"));
+        unset($usuario['senha'], $usuario['foto_perfil']);
+
         if (Session::get('userTipo') == 'PF') {
-            return $this->loadView("sistema/formPerfil", $this->model->getById($id));
+            return $this->loadView("sistema/formPerfil", $usuario);
         } else if (Session::get('userTipo') == 'PJ') {
-            return $this->loadView("sistema/formEstabelecimento", $this->model->getById($id));
+            return $this->loadView("sistema/formEstabelecimento", $usuario);
         }
     }
 
@@ -157,7 +163,17 @@ class Perfil extends ControllerMain
      */
     public function update()
     {
+        $this->exigeLogin();
+
         $post = $this->request->getPost();
+        $post['usuario_id'] = Session::get("userId");
+
+        // As contas de demonstração precisam continuar funcionando para o próximo visitante
+        if ($this->contaDemo() && !empty($post['novaSenha'])) {
+            return Redirect::page($this->controller, [
+                "toast" => ["tipo" => "error", "mensagem" => "A senha das contas de demonstração não pode ser alterada"]
+            ]);
+        }
 
         // Verifica se o usuário quer alterar a senha
         if (!empty($post['novaSenha']) || !empty($post['confirmaNovaSenha'])) {
@@ -212,7 +228,15 @@ class Perfil extends ControllerMain
      */
     public function delete()
     {
-        $post = $this->request->getPost();
+        $this->exigeLogin();
+
+        if ($this->contaDemo()) {
+            return Redirect::page($this->controller, [
+                "toast" => ["tipo" => "error", "mensagem" => "Contas de demonstração não podem ser excluídas"]
+            ]);
+        }
+
+        $post = ['usuario_id' => Session::get("userId")];
 
         $pessoaFisicaModel = new PessoaFisicaModel();
         $pessoaFisicaId = Session::get('pessoa_fisica_id');
@@ -226,5 +250,10 @@ class Perfil extends ControllerMain
         } else {
             return Redirect::page($this->controller);
         }
+    }
+
+    private function contaDemo()
+    {
+        return in_array(Session::get("userEmail"), CONTAS_DEMO);
     }
 }

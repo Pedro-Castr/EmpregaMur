@@ -5,12 +5,14 @@ namespace App\Controller;
 use App\Model\CidadeModel;
 use App\Model\EscolaridadeModel;
 use App\Model\NivelEscolaridadeModel;
-use App\Model\EXperienciasModel;
+use App\Model\ExperienciasModel;
 use App\Model\CargoModel;
 use App\Model\QualificacaoModel;
 use App\Model\PessoaFisicaModel;
 use Core\Library\ControllerMain;
+use App\Model\CandidaturaModel;
 use Core\Library\Redirect;
+use Core\Library\Session;
 use Core\Library\Validator;
 
 class Curriculo extends ControllerMain
@@ -25,6 +27,12 @@ class Curriculo extends ControllerMain
 
     public function form($action, $id)
     {
+        $this->exigeLogin("PF");
+
+        if ($action == "update") {
+            $this->exigeDono($this->model->getById($id), 'pessoa_fisica_id', Session::get("pessoa_fisica_id"));
+        }
+
         $CidadeModel = new CidadeModel();
 
         $dados = [
@@ -39,6 +47,17 @@ class Curriculo extends ControllerMain
     {
         // Currículo
         $curriculo = $this->model->getById($id);
+
+        // Visível para o próprio candidato e para empresas em que ele se candidatou
+        $this->exigeLogin();
+
+        if (Session::get("userTipo") == "PJ") {
+            if (empty($curriculo) || !(new CandidaturaModel())->candidatouNaEmpresa($id, Session::get("estabelecimento_id"))) {
+                $this->negaAcesso();
+            }
+        } else {
+            $this->exigeDono($curriculo, 'pessoa_fisica_id', Session::get("pessoa_fisica_id"));
+        }
 
         // Cidade
         $CidadeModel = new CidadeModel();
@@ -98,28 +117,32 @@ class Curriculo extends ControllerMain
      */
     public function insert()
     {
+        $this->exigeLogin("PF");
+
         $post = $this->request->getPost();
+        $post['pessoa_fisica_id'] = Session::get("pessoa_fisica_id");
+        unset($post['curriculum_id'], $post['foto']);
 
         if (Validator::make($post, $this->model->validationRules)) {
             return Redirect::page($this->controller . "/form/insert/0");
+        }
+
+        $foto = lerImagemEnviada('foto');
+
+        if ($foto === false) {
+            return Redirect::page($this->controller . "/form/insert/0", [
+                "toast" => ["tipo" => "error", "mensagem" => "Envie uma imagem JPG, PNG, GIF ou WEBP de até 2 MB"]
+            ]);
+        }
+
+        $post['foto'] = $foto;
+
+        if ($this->model->insert($post)) {
+            return Redirect::page("perfil", [
+                "toast" => ["tipo" => "success", "mensagem" => "Currículo cadastrado com sucesso"]
+            ]);
         } else {
-            // Verifica se uma imagem foi enviada
-            if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
-                $fotoTmp = $_FILES['foto']['tmp_name'];
-                $fotoBinaria = file_get_contents($fotoTmp); // lê como binário
-
-                $post['foto'] = $fotoBinaria;
-            } else {
-                $post['foto'] = null;
-            }
-
-            if ($this->model->insert($post)) {
-                return Redirect::page("perfil", [
-                    "toast" => ["tipo" => "success", "mensagem" => "Currículo cadastrado com sucesso"]
-                ]);
-            } else {
-                return Redirect::page($this->controller . "/form/insert/0");
-            }
+            return Redirect::page($this->controller . "/form/insert/0");
         }
     }
 
@@ -130,28 +153,26 @@ class Curriculo extends ControllerMain
      */
     public function update()
     {
+        $this->exigeLogin("PF");
+
         $post = $this->request->getPost();
-        $files = $_FILES;
+        $this->exigeDono($this->model->getById($post['curriculum_id'] ?? 0), 'pessoa_fisica_id', Session::get("pessoa_fisica_id"));
+        $post['pessoa_fisica_id'] = Session::get("pessoa_fisica_id");
+        unset($post['foto']);
 
-        // Se enviou um arquivo novo
-        if (isset($files['foto']) && $files['foto']['error'] === UPLOAD_ERR_OK) {
+        $foto = lerImagemEnviada('foto');
 
-            if (in_array($files['foto']['type'], FILE_ALLOWEDTYPES)) {
-                // Ler o conteúdo binário da imagem
-                $imagemBinaria = file_get_contents($files['foto']['tmp_name']);
-                // Adicionar ao $post para atualizar no banco
-                $post['foto'] = $imagemBinaria;
-            } else {
-                return Redirect::page($this->controller . "/form/update/" . $post['curriculum_id'], [
-                    "toast" => ["tipo" => "error", "mensagem" => "Tipo de arquivo inválido para imagem"]
-                ]);
-            }
-        } else {
-            // Se não enviou arquivo novo, remover o índice 'foto' do post para não alterar
-            unset($post['foto']);
+        if ($foto === false) {
+            return Redirect::page($this->controller . "/form/update/" . $post['curriculum_id'], [
+                "toast" => ["tipo" => "error", "mensagem" => "Envie uma imagem JPG, PNG, GIF ou WEBP de até 2 MB"]
+            ]);
         }
 
-        // Agora atualiza com o $post (com ou sem campo 'foto' novo)
+        // Só altera a foto se uma nova foi enviada
+        if ($foto !== null) {
+            $post['foto'] = $foto;
+        }
+
         if ($this->model->update($post)) {
             return Redirect::page("perfil", [
                 "toast" => ["tipo" => "success", "mensagem" => "Currículo alterado com sucesso"]
@@ -168,7 +189,10 @@ class Curriculo extends ControllerMain
      */
     public function delete()
     {
+        $this->exigeLogin("PF");
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['curriculum_id'] ?? 0), 'pessoa_fisica_id', Session::get("pessoa_fisica_id"));
 
         if ($this->model->delete($post)) {
             return Redirect::page("perfil", [

@@ -8,6 +8,15 @@ class EstabelecimentoModel extends ModelMain
 {
     protected $table = "estabelecimento";
     protected $primaryKey = "estabelecimento_id";
+    protected $campos = [
+        "estabelecimento_id",
+        "nome",
+        "endereco",
+        "latitude",
+        "longitude",
+        "email",
+        "foto",
+    ];
 
     public $validationRules = [
         "nome" => [
@@ -31,6 +40,26 @@ class EstabelecimentoModel extends ModelMain
             "rules" => 'required|email|max:50'
         ]
     ];
+
+    /**
+     * update - Mantém nome e foto do usuário iguais aos do estabelecimento
+     */
+    public function update($dados)
+    {
+        $resultado = parent::update($dados);
+
+        if ($resultado) {
+            $this->db->dbUpdate(
+                "UPDATE usuario u
+                   JOIN estabelecimento e ON e.estabelecimento_id = u.estabelecimento_id
+                    SET u.nome = e.nome, u.foto_perfil = e.foto
+                  WHERE e.estabelecimento_id = ?",
+                [$dados['estabelecimento_id']]
+            );
+        }
+
+        return $resultado;
+    }
 
     public function getByEstabelecimentoId($estabelecimentoId)
     {

@@ -11,7 +11,8 @@ class Erros
      */
     public static function controllerNotFound()
     {
-        echo "Controller não localizado na estrutura do projeto.";
+        http_response_code(404);
+        echo "Página não localizada.";
     }
 
     /**
@@ -21,6 +22,7 @@ class Erros
      */
     public static function methodNotFound()
     {
-        echo "Método não localizado no Controller.";
+        http_response_code(404);
+        echo "Página não localizada.";
     }
 }

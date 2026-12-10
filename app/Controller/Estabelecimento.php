@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use Core\Library\ControllerMain;
 use Core\Library\Redirect;
+use Core\Library\Session;
 
 class Estabelecimento extends ControllerMain
 {
@@ -17,6 +18,11 @@ class Estabelecimento extends ControllerMain
 
     public function form($action, $id)
     {
+        $this->exigeLogin("PJ");
+
+        // Cada empresa só edita o próprio cadastro
+        $id = Session::get("estabelecimento_id");
+
         $dados = [
             'data' => $this->model->getById($id),
         ];
@@ -31,25 +37,23 @@ class Estabelecimento extends ControllerMain
      */
     public function update()
     {
+        $this->exigeLogin("PJ");
+
         $post = $this->request->getPost();
-        $files = $_FILES;
+        $post['estabelecimento_id'] = Session::get("estabelecimento_id");
+        unset($post['foto']);
 
-        // Se enviou um arquivo novo
-        if (isset($files['foto']) && $files['foto']['error'] === UPLOAD_ERR_OK) {
+        $foto = lerImagemEnviada('foto');
 
-            if (in_array($files['foto']['type'], FILE_ALLOWEDTYPES)) {
-                // Ler o conteúdo binário da imagem
-                $imagemBinaria = file_get_contents($files['foto']['tmp_name']);
-                // Adicionar ao $post para atualizar no banco
-                $post['foto'] = $imagemBinaria;
-            } else {
-                return Redirect::page($this->controller . "/form/update/" . $post['estabelecimento_id'], [
-                    "toast" => ["tipo" => "error", "mensagem" => "Tipo de arquivo inválido para imagem"]
-                ]);
-            }
-        } else {
-            // Se não enviou arquivo novo, remover o índice 'foto' do post para não alterar
-            unset($post['foto']);
+        if ($foto === false) {
+            return Redirect::page($this->controller . "/form/update/" . $post['estabelecimento_id'], [
+                "toast" => ["tipo" => "error", "mensagem" => "Envie uma imagem JPG, PNG, GIF ou WEBP de até 2 MB"]
+            ]);
+        }
+
+        // Só altera a foto se uma nova foi enviada
+        if ($foto !== null) {
+            $post['foto'] = $foto;
         }
 
         // Agora atualiza com o $post (com ou sem campo 'foto' novo)

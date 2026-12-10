@@ -9,6 +9,10 @@ defined('DEFAULT_METODO') || define("DEFAULT_METODO", 'index');
 // Definir o time_zone_default
 defined("DEFAULT_TIME_ZONE") || define("DEFAULT_TIME_ZONE", "America/Sao_Paulo");
 
+// Contas de demonstração (criadas por demo.sql), exibidas na tela de login
+defined('CONTAS_DEMO') || define('CONTAS_DEMO', ['candidato@demo.com', 'empresa@demo.com']);
+defined('SENHA_DEMO') || define('SENHA_DEMO', 'Demo@1234');
+
 // Tamanho máximo para upload de arquivos (5 mega bytes)
 defined('FILE_MAXSIZE') || define('FILE_MAXSIZE', 5);
 

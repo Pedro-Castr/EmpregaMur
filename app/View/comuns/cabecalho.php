@@ -70,6 +70,7 @@ if (!empty($_SESSION['toast'])): ?>
           </li>
         </ul>
         <?php if (!Session::get("userId")): ?>
+          <a href="<?= baseUrl() ?>login" class="btn btn-outline-success ms-2">Entrar</a>
           <a href="<?= baseUrl() ?>Cadastro" class="btn btn-success ms-2">Cadastre-se</a>
         <?php endif; ?>
         <?php if (Session::get("userId")): ?>

@@ -54,7 +54,7 @@ class Vagas extends ControllerMain
         foreach ($vagasAbertas as $vaga) {
             $detalheEstabelecimento = $estabelecimentoModel->getByEstabelecimentoId($vaga['estabelecimento_id']);
             $vaga['nome_estabelecimento'] = $detalheEstabelecimento['nome'] ?? 'Não informado';
-            $vaga['foto_estabelecimento'] = $detalheEstabelecimento['foto'] ?? 'Não informado';
+            $vaga['foto_estabelecimento'] = $detalheEstabelecimento['foto'] ?? null;
 
             // Verifica se o candidato já se inscreveu na vaga
             $vaga['candidatado'] = false; // padrão
@@ -73,12 +73,15 @@ class Vagas extends ControllerMain
             'filtros' => $filtros
         ];
 
-        return $this->loadView("sistema\\Vagas", $dados);
+        return $this->loadView("sistema/Vagas", $dados);
     }
 
     public function view($id)
     {
+        $this->exigeLogin("PJ");
+
         $vaga = $this->model->getVagaById($id);
+        $this->exigeDono($vaga[0] ?? [], 'estabelecimento_id', Session::get("estabelecimento_id"));
 
         $candidaturaModel = new CandidaturaModel();
         $candidatos = $candidaturaModel->getCandidatosComUsuario($id);
@@ -88,11 +91,17 @@ class Vagas extends ControllerMain
             'candidatos' => $candidatos
         ];
 
-        return $this->loadView("sistema\\viewVagas", $dados);
+        return $this->loadView("sistema/viewVagas", $dados);
     }
 
     public function form($action, $id)
     {
+        $this->exigeLogin("PJ");
+
+        if ($action == "update") {
+            $this->exigeDono($this->model->getById($id), 'estabelecimento_id', Session::get("estabelecimento_id"));
+        }
+
         $estabelecimentoModel = new EstabelecimentoModel();
         $estabelecimentoId = Session::get("estabelecimento_id");
         $estabelecimento = $estabelecimentoModel->getByEstabelecimentoId($estabelecimentoId);
@@ -117,7 +126,11 @@ class Vagas extends ControllerMain
      */
     public function insert()
     {
+        $this->exigeLogin("PJ");
+
         $post = $this->request->getPost();
+        $post['estabelecimento_id'] = Session::get("estabelecimento_id");
+        unset($post['vaga_id']);
 
         $hoje = new \DateTime('today');
         $dtInicio = new \DateTime($post['dtInicio']);
@@ -167,7 +180,11 @@ class Vagas extends ControllerMain
      */
     public function update()
     {
+        $this->exigeLogin("PJ");
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['vaga_id'] ?? 0), 'estabelecimento_id', Session::get("estabelecimento_id"));
+        $post['estabelecimento_id'] = Session::get("estabelecimento_id");
 
         $hoje = new \DateTime('today');
         $dtInicio = new \DateTime($post['dtInicio']);
@@ -214,7 +231,10 @@ class Vagas extends ControllerMain
      */
     public function delete()
     {
+        $this->exigeLogin("PJ");
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['vaga_id'] ?? 0), 'estabelecimento_id', Session::get("estabelecimento_id"));
 
         if ($this->model->delete($post)) {
             return Redirect::page('perfil', [
@@ -225,9 +245,19 @@ class Vagas extends ControllerMain
         }
     }
 
-    public function candidatar($vaga_id, $curriculum_id)
+    public function candidatar($vaga_id)
     {
+        // O currículo vem da sessão, nunca da URL
+        $curriculum_id = $this->exigeCurriculo()['curriculum_id'];
+
         $CandidaturaModel = new CandidaturaModel();
+        $vaga = $this->model->getVagaById($vaga_id);
+
+        if (empty($vaga) || $vaga[0]['statusVaga'] != 2 || $CandidaturaModel->jaCandidatado($curriculum_id, $vaga_id)) {
+            return Redirect::page('Vagas', [
+                "toast" => ["tipo" => "error", "mensagem" => "Não é possível se candidatar a essa vaga"]
+            ]);
+        }
 
         // Preenche os dados
         $data = [
@@ -246,7 +276,7 @@ class Vagas extends ControllerMain
         }
     }
 
-    public function filtrarVagas($pesquisa = null)
+    private function filtrarVagas($pesquisa = null)
     {
         $post = $this->request->getPost();
 

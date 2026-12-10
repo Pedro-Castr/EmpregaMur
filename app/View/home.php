@@ -18,7 +18,7 @@
 
           <!-- Nome e data da postagem -->
           <div>
-            <h6 class="mb-0"><?= $value['nome'] ?></h6>
+            <h6 class="mb-0"><?= e($value['nome']) ?></h6>
             <small class="text-muted">Postado em <?= date('d/m/Y H:i', strtotime($value['data_criacao'])) ?></small>
           </div>
         </div>
@@ -29,7 +29,7 @@
         <?php endif; ?>
 
         <!-- Comentário da postagem -->
-        <p><?= $value['comentario'] ?></p>
+        <p><?= e($value['comentario']) ?></p>
 
       </div>
     </div>

@@ -8,6 +8,7 @@ class ModelMain
     public $validationRules = [];
     protected $table;
     protected $primaryKey = "id";
+    protected $campos = [];     // colunas que podem ser gravadas (vazio = todas)
 
     /**
      * construct
@@ -60,6 +61,8 @@ class ModelMain
      */
     public function insert($dados)
     {
+        $dados = $this->filtraCampos($dados);
+
         if (Validator::make($dados, $this->validationRules)) {
             return 0;
         } else {
@@ -79,6 +82,8 @@ class ModelMain
      */
     public function update($dados)
     {
+        $dados = $this->filtraCampos($dados);
+
         if (Validator::make($dados, $this->validationRules)) {
             return 0;
         } else {
@@ -88,6 +93,17 @@ class ModelMain
                 return false;
             }
         }
+    }
+
+    /**
+     * filtraCampos - Descarta chaves do formulário que não são colunas permitidas
+     *
+     * @param array $dados
+     * @return array
+     */
+    protected function filtraCampos(array $dados)
+    {
+        return $this->campos ? array_intersect_key($dados, array_flip($this->campos)) : $dados;
     }
 
     /**

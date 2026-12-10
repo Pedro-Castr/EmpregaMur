@@ -42,10 +42,12 @@ try {
     }
 
     // Envia cabeçalho correto para imagem
-    header("Content-Type: image/png");
+    header("Content-Type: " . (new finfo(FILEINFO_MIME_TYPE))->buffer($resultado['imagem']));
+    header("X-Content-Type-Options: nosniff");
     echo $resultado['imagem'];
 } catch (Exception $e) {
     http_response_code(500);
-    echo "Erro ao acessar o banco: " . $e->getMessage();
+    error_log($e->getMessage());
+    echo "Erro ao acessar o banco";
     exit;
 }

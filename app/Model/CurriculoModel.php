@@ -8,6 +8,22 @@ class CurriculoModel extends ModelMain
 {
     protected $table = "curriculum";
     protected $primaryKey = "curriculum_id";
+    protected $campos = [
+        "curriculum_id",
+        "pessoa_fisica_id",
+        "logradouro",
+        "numero",
+        "complemento",
+        "bairro",
+        "cep",
+        "cidade_id",
+        "celular",
+        "dataNascimento",
+        "sexo",
+        "foto",
+        "email",
+        "apresentacaoPessoal",
+    ];
 
     public $validationRules = [
         "logradouro" => [
@@ -47,6 +63,39 @@ class CurriculoModel extends ModelMain
             "rules" => 'required'
         ]
     ];
+
+    /**
+     * insert - Usa a foto do currículo como foto de perfil do usuário
+     */
+    public function insert($dados)
+    {
+        $resultado = parent::insert($dados);
+
+        if ($resultado) {
+            $this->atualizaFotoPerfil($dados['pessoa_fisica_id'], $dados['foto'] ?? null);
+        }
+
+        return $resultado;
+    }
+
+    /**
+     * update - Atualiza a foto de perfil quando uma nova foto é enviada
+     */
+    public function update($dados)
+    {
+        $resultado = parent::update($dados);
+
+        if ($resultado && !empty($dados['foto'])) {
+            $this->atualizaFotoPerfil($dados['pessoa_fisica_id'], $dados['foto']);
+        }
+
+        return $resultado;
+    }
+
+    private function atualizaFotoPerfil($pessoaFisicaId, $foto)
+    {
+        $this->db->dbUpdate("UPDATE usuario SET foto_perfil = ? WHERE pessoa_fisica_id = ?", [$foto, $pessoaFisicaId]);
+    }
 
     /**
      * lista

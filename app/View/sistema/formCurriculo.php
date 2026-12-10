@@ -37,7 +37,7 @@ $request = new Request();
         <input type="file" class="form-control" id="foto" name="foto">
       </div>
 
-      <?php if (!empty($dados['data']['curriculum_id'])): ?>
+      <?php if (!empty($dados['data']['foto'])): ?>
         <div class="mb-3 col-12">
           <h5>Imagem</h5>
           <img src="<?= baseUrl() . 'fotoPF.php?id=' . $dados['data']['curriculum_id'] ?>" class="img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
@@ -83,7 +83,7 @@ $request = new Request();
           <option value="">Selecione</option>
           <?php foreach ($dados['aCidades'] as $cidade): ?>
             <option value="<?= $cidade['cidade_id'] ?>" <?= ($cidade['cidade_id'] == setValor("cidade_id") ? 'selected' : '') ?>>
-              <?= $cidade['cidade'] . '/' . $cidade['uf'] ?>
+              <?= e($cidade['cidade'] . '/' . $cidade['uf']) ?>
             </option>
           <?php endforeach; ?>
         </select>

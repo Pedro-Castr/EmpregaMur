@@ -28,7 +28,7 @@ $request = new Request();
           <option value="">Selecione</option>
           <?php foreach ($dados['aEscolaridade'] as $escolaridade): ?>
             <option value="<?= $escolaridade['escolaridade_id'] ?>" <?= ($escolaridade['escolaridade_id'] == setValor("escolaridade_id") ? 'selected' : '') ?>>
-              <?= $escolaridade['descricao'] ?>
+              <?= e($escolaridade['descricao']) ?>
             </option>
           <?php endforeach; ?>
         </select>
@@ -47,7 +47,7 @@ $request = new Request();
           <option value="">Selecione</option>
           <?php foreach ($dados['aCidades'] as $cidade): ?>
             <option value="<?= $cidade['cidade_id'] ?>" <?= ($cidade['cidade_id'] == setValor("cidade_id") ? 'selected' : '') ?>>
-              <?= $cidade['cidade'] . '/' . $cidade['uf'] ?>
+              <?= e($cidade['cidade'] . '/' . $cidade['uf']) ?>
             </option>
           <?php endforeach; ?>
         </select>

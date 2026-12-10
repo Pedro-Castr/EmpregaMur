@@ -1,4 +1,8 @@
-CREATE DATABASE IF NOT EXISTS empregamur;
+-- Compatível com TiDB e MySQL.
+-- A sincronização de nome/foto e o status das vagas são feitos pela aplicação (ver app/Model),
+-- porque o TiDB não suporta triggers, procedures e eventos.
+-- A collation "_ci" mantém login e busca sem diferenciar maiúsculas de minúsculas.
+CREATE DATABASE IF NOT EXISTS empregamur CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE empregamur;
 
 CREATE TABLE estabelecimento (
@@ -9,8 +13,7 @@ CREATE TABLE estabelecimento (
   longitude CHAR(12) NOT NULL,
   email VARCHAR(150) DEFAULT NULL,
   foto LONGBLOB,
-  PRIMARY KEY (estabelecimento_id),
-  FULLTEXT INDEX ft_busca (nome)
+  PRIMARY KEY (estabelecimento_id)
 );
 
 CREATE TABLE categoria_estabelecimento (
@@ -176,8 +179,8 @@ CREATE TABLE vaga_curriculum (
   PRIMARY KEY (vaga_curriculum_id),
   INDEX idx_curriculum (curriculum_id),
   INDEX idx_vaga (vaga_id),
-  FOREIGN KEY (vaga_id) REFERENCES vaga (vaga_id),
-  FOREIGN KEY (curriculum_id) REFERENCES curriculum (curriculum_id)
+  FOREIGN KEY (vaga_id) REFERENCES vaga (vaga_id) ON DELETE CASCADE,
+  FOREIGN KEY (curriculum_id) REFERENCES curriculum (curriculum_id) ON DELETE CASCADE
 );
 
 CREATE TABLE termodeuso (
@@ -223,110 +226,3 @@ CREATE TABLE usuariorecuperasenha (
   KEY FK1_usuariorecuperacaosenha (usuario_id) USING BTREE,
   FOREIGN KEY (usuario_id) REFERENCES usuario (usuario_id) ON DELETE CASCADE
 );
-
-DELIMITER $$
-
-CREATE TRIGGER atualizaNomePessoaFisica
-AFTER UPDATE ON usuario
-FOR EACH ROW
-BEGIN
-    -- Verifica se o nome foi alterado e se existe uma pessoa_fisica vinculada
-    IF NEW.nome <> OLD.nome AND NEW.pessoa_fisica_id IS NOT NULL THEN
-        UPDATE pessoa_fisica
-        SET nome = NEW.nome
-        WHERE pessoa_fisica_id = NEW.pessoa_fisica_id;
-    END IF;
-END$$
-
-CREATE TRIGGER atualizaNomeEstabelecimento
-AFTER UPDATE ON estabelecimento
-FOR EACH ROW
-BEGIN
-    -- Verifica se o nome foi alterado e se existe um estabelecimento_id vinculado
-    IF NEW.nome <> OLD.nome AND NEW.estabelecimento_id IS NOT NULL THEN
-        UPDATE usuario
-        SET nome = NEW.nome
-        WHERE estabelecimento_id = NEW.estabelecimento_id;
-    END IF;
-END$$
-
-CREATE TRIGGER atualizaFotoPerfilUsuario
-AFTER INSERT ON curriculum
-FOR EACH ROW
-BEGIN
-    UPDATE usuario
-    SET foto_perfil = NEW.foto
-    WHERE pessoa_fisica_id = NEW.pessoa_fisica_id;
-END$$
-
-CREATE TRIGGER atualizaFotoPerfilUsuarioUpdate
-AFTER UPDATE ON curriculum
-FOR EACH ROW
-BEGIN
-    IF NEW.foto <> OLD.foto THEN
-        UPDATE usuario
-        SET foto_perfil = NEW.foto
-        WHERE pessoa_fisica_id = NEW.pessoa_fisica_id;
-    END IF;
-END$$
-
-CREATE TRIGGER atualizaFotoPerfilUsuarioEstabelecimento
-AFTER UPDATE ON estabelecimento
-FOR EACH ROW
-BEGIN
-	UPDATE usuario
-	SET foto_perfil = NEW.foto
-	WHERE estabelecimento_id = NEW.estabelecimento_id;
-END$$
-
-CREATE PROCEDURE AtualizaStatusVagas()
-BEGIN
-  -- Atualiza vagas para "ABERTA" (statusVaga = 2)
-  UPDATE vaga
-  SET statusVaga = 2
-  WHERE CURDATE() BETWEEN dtInicio AND dtFim;
-
-  -- Atualiza vagas para "FECHADA" (statusVaga = 3)
-  UPDATE vaga
-  SET statusVaga = 3
-  WHERE dtFim < CURDATE();
-
-  -- Atualiza vagas para "PENDENTE" (statusVaga = 1)
-  UPDATE vaga
-  SET statusVaga = 1
-  WHERE dtInicio > CURDATE();
-END$$
-
-DELIMITER ;
-
-SET GLOBAL event_scheduler = ON;
-
-CREATE EVENT IF NOT EXISTS evento_atualiza_status_vagas
-ON SCHEDULE EVERY 1 DAY
-STARTS CONCAT(CURDATE(), ' 00:00:00')
-DO
-  CALL AtualizaStatusVagas();
-
-/*
-Alterações feitas até agora:
-
-1. Criação da tabela de postagem, para guardar informações do feed.
-
-2. Adição dos campos foto_perfil e nome na tabela de usuario.
-
-3. Relacionamento entre a tabela de estabelecimento com a tabela de usuario.
-
-4. Alteração do campo senha na tabela usuario para VARCHAR(255), para comportar o hash da senha criada.
-
-5. Criei a tabela usuariorecuperasenha, para salvar as alterações de senha realizadas.
-
-6. Criei uma trigger para atualizar o nome na tabela pessoa_fisica sempre que o nome for atualizado na tabela de usuario.
-
-7. Criei uma trigger para atualizar o nome na usuario sempre que o nome for atualizado na tabela de estabelecimento.
-
-8. Adicionei ON DELETE CASCADE na tabela curriculum.
-
-9. Adicionei o campo foto na tabela de estabelecimento.
-
-10. Adiconei uma procedure para atualizar o statusVaga, e um evento para chamar essa procedure periodicamente.
-*/

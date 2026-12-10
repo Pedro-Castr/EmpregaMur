@@ -19,6 +19,7 @@ if (!in_array($formTipo, ['PF', 'PJ'])) {
 <div class="cadastro-wrapper">
   <div class="cadastro-box">
     <h3 class="mb-4 text-center">Cadastro</h3>
+    <div class="alert alert-warning small">Este é um projeto de demonstração: não informe dados reais.</div>
     <ul class="nav nav-tabs mb-3" id="cadastroTabs" role="tablist">
       <li class="nav-item" role="presentation">
         <button class="nav-link <?= $formTipo == 'PF' ? 'active' : '' ?>" id="pf-tab" data-bs-toggle="tab" data-bs-target="#pf-pane"

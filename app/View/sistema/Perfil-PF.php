@@ -64,16 +64,16 @@ $meses = [
           <!-- Dados pessoais -->
           <div class="col-md-9">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
-              <h4 class="fs-3 mb-3 mb-md-0"><?= $dados['usuario']['nome'] ?></h4>
+              <h4 class="fs-3 mb-3 mb-md-0"><?= e($dados['usuario']['nome']) ?></h4>
             </div>
 
             <hr>
 
             <div class="row">
               <div class="col-md-12">
-                <p class="mb-1"><strong>Email:</strong> <?= $dados['curriculo']['email'] ?></p>
-                <strong>Telefone:</strong> <span id="celular-exibicao"><?= $dados['curriculo']['celular'] ?></span>
-                <p class="mb-1"><strong>Cidade:</strong> <?= $dados['cidade']['cidade'] ?>/<?= $dados['cidade']['uf'] ?></p>
+                <p class="mb-1"><strong>Email:</strong> <?= e($dados['curriculo']['email']) ?></p>
+                <strong>Telefone:</strong> <span id="celular-exibicao"><?= e($dados['curriculo']['celular']) ?></span>
+                <p class="mb-1"><strong>Cidade:</strong> <?= e($dados['cidade']['cidade']) ?>/<?= e($dados['cidade']['uf']) ?></p>
               </div>
             </div>
           </div>
@@ -83,7 +83,7 @@ $meses = [
             <div class="mt-2">
               <div class="p-3">
                 <h5 class="fw-semibold mb-2"><i class="bi bi-person-lines-fill me-2"></i>Apresentação Pessoal</h5>
-                <p class="mb-0"><?= $dados['curriculo']['apresentacaoPessoal'] ?></p>
+                <p class="mb-0"><?= e($dados['curriculo']['apresentacaoPessoal']) ?></p>
               </div>
             </div>
           <?php endif; ?>
@@ -129,11 +129,11 @@ $meses = [
                   <div class="card-body">
                     <div class="d-flex justify-content-between flex-column flex-md-row">
                       <div>
-                        <h5 class="card-title mb-1"><?= $escolaridade['nome_escolaridade'] ?></h5>
-                        <p class="text-muted mb-1"><?= $escolaridade['instituicao'] ?></p>
+                        <h5 class="card-title mb-1"><?= e($escolaridade['nome_escolaridade']) ?></h5>
+                        <p class="text-muted mb-1"><?= e($escolaridade['instituicao']) ?></p>
                         <small class="text-muted">
-                          <?= $meses[(int)$escolaridade['inicioMes']] ?>/<?= $escolaridade['inicioAno'] ?> –
-                          <?= $meses[(int)$escolaridade['fimMes']] ?>/<?= $escolaridade['fimAno'] ?>
+                          <?= $meses[(int)$escolaridade['inicioMes']] ?>/<?= e($escolaridade['inicioAno']) ?> –
+                          <?= $meses[(int)$escolaridade['fimMes']] ?>/<?= e($escolaridade['fimAno']) ?>
                         </small>
                       </div>
                       <div class="mt-3 mt-md-0 d-flex align-items-start gap-2">
@@ -161,12 +161,12 @@ $meses = [
                   <div class="card-body">
                     <div class="d-flex justify-content-between flex-column flex-md-row">
                       <div>
-                        <h5 class="card-title mb-1"><?= $experiencias['nome_cargo'] ?></h5>
-                        <p class="text-muted mb-1"><?= $experiencias['estabelecimento'] ?></p>
+                        <h5 class="card-title mb-1"><?= e($experiencias['nome_cargo']) ?></h5>
+                        <p class="text-muted mb-1"><?= e($experiencias['estabelecimento']) ?></p>
                         <small class="text-muted">
-                          <?= $meses[(int)$experiencias['inicioMes']] ?>/<?= $experiencias['inicioAno'] ?> –
+                          <?= $meses[(int)$experiencias['inicioMes']] ?>/<?= e($experiencias['inicioAno']) ?> –
                           <?php if (!empty($experiencias['fimMes']) && !empty($experiencias['fimAno'])): ?>
-                            <?= $meses[(int)$experiencias['fimMes']] ?>/<?= $experiencias['fimAno'] ?>
+                            <?= $meses[(int)$experiencias['fimMes']] ?>/<?= e($experiencias['fimAno']) ?>
                           <?php else: ?>
                             Atual
                           <?php endif; ?>
@@ -197,10 +197,10 @@ $meses = [
                   <div class="card-body">
                     <div class="d-flex justify-content-between flex-column flex-md-row">
                       <div>
-                        <h5 class="card-title mb-1"><?= $qualificacao['descricao'] ?></h5>
-                        <p class="text-muted mb-1"><?= $qualificacao['estabelecimento'] ?></p>
+                        <h5 class="card-title mb-1"><?= e($qualificacao['descricao']) ?></h5>
+                        <p class="text-muted mb-1"><?= e($qualificacao['estabelecimento']) ?></p>
                         <small class="text-muted">
-                          <?= $meses[(int)$qualificacao['mes']] ?>/<?= $qualificacao['ano'] ?>
+                          <?= $meses[(int)$qualificacao['mes']] ?>/<?= e($qualificacao['ano']) ?>
                         </small>
                       </div>
                       <div class="mt-3 mt-md-0 d-flex align-items-start gap-2">
@@ -242,7 +242,7 @@ $meses = [
                     </div>
                     <!-- Nome e data da postagem -->
                     <div>
-                      <h6 class="mb-0"><?= $value['nome'] ?></h6>
+                      <h6 class="mb-0"><?= e($value['nome']) ?></h6>
                       <small class="text-muted">Postado em <?= date('d/m/Y H:i', strtotime($value['data_criacao'])) ?></small>
                     </div>
                   </div>
@@ -251,7 +251,7 @@ $meses = [
                     <img src="<?= baseUrl() . 'post.php?id=' . $value['postagem_id'] ?>" class="img-fluid rounded imagem-post mb-3">
                   <?php endif; ?>
                   <!-- Comentário da postagem -->
-                  <p><?= $value['comentario'] ?></p>
+                  <p><?= e($value['comentario']) ?></p>
                 </div>
                 <!-- Botões da postagem -->
                 <div class=" p-2 d-flex justify-content-center gap-5">

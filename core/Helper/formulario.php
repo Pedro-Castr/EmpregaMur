@@ -14,7 +14,7 @@ if (! function_exists('setValor')) {
     function setValor($campo, $default = "")
     {
         if (isset($_POST[$campo])) {
-            return $_POST[$campo];
+            return htmlspecialchars((string)$_POST[$campo], ENT_QUOTES, 'UTF-8');
         } else {
             return $default;
         }

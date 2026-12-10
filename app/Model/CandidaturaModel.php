@@ -18,6 +18,16 @@ class CandidaturaModel extends ModelMain
             ->findAll();
     }
 
+    public function candidatouNaEmpresa($curriculumId, $estabelecimentoId)
+    {
+        return $this->db
+            ->select('vaga_curriculum.vaga_id')
+            ->join('vaga', 'vaga.vaga_id = vaga_curriculum.vaga_id')
+            ->where('vaga_curriculum.curriculum_id', $curriculumId)
+            ->where('vaga.estabelecimento_id', $estabelecimentoId)
+            ->first() ? true : false;
+    }
+
     public function jaCandidatado($curriculumId, $vagaId)
     {
         return $this->db

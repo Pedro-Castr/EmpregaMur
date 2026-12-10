@@ -22,7 +22,7 @@ $meses = [
     <div class="card-body">
 
       <!-- Título -->
-      <h2 class="text-center mb-4">Currículo de <?= $dados['perfil']['nome'] ?></h2>
+      <h2 class="text-center mb-4">Currículo de <?= e($dados['perfil']['nome']) ?></h2>
 
       <!-- Foto de Perfil (maior) -->
       <div class="text-center mb-4">
@@ -40,11 +40,11 @@ $meses = [
       <div class="row gx-4 gy-3">
         <div class="col-md-6">
           <strong>Email</strong>
-          <p><?= $dados['curriculo']['email'] ?></p>
+          <p><?= e($dados['curriculo']['email']) ?></p>
         </div>
         <div class="col-md-6">
           <strong>Celular</strong>
-          <p id="celular-exibicao"><?= $dados['curriculo']['celular'] ?></p>
+          <p id="celular-exibicao"><?= e($dados['curriculo']['celular']) ?></p>
         </div>
         <div class="col-md-6">
           <strong>Sexo</strong>
@@ -78,28 +78,28 @@ $meses = [
       <div class="row gx-4 gy-3">
         <div class="col-md-6">
           <strong>Cidade</strong>
-          <p><?= $dados['cidade']['cidade'] ?>/<?= $dados['cidade']['uf'] ?></p>
+          <p><?= e($dados['cidade']['cidade']) ?>/<?= e($dados['cidade']['uf']) ?></p>
         </div>
         <div class="col-md-6">
           <strong>CEP</strong>
-          <p id="cep-exibicao"><?= $dados['curriculo']['cep'] ?></p>
+          <p id="cep-exibicao"><?= e($dados['curriculo']['cep']) ?></p>
         </div>
         <div class="col-md-6">
           <strong>Logradouro</strong>
-          <p><?= $dados['curriculo']['logradouro'] ?></p>
+          <p><?= e($dados['curriculo']['logradouro']) ?></p>
         </div>
         <div class="col-md-2">
           <strong>Número</strong>
-          <p><?= $dados['curriculo']['numero'] ?></p>
+          <p><?= e($dados['curriculo']['numero']) ?></p>
         </div>
         <div class="col-md-6">
           <strong>Bairro</strong>
-          <p><?= $dados['curriculo']['bairro'] ?></p>
+          <p><?= e($dados['curriculo']['bairro']) ?></p>
         </div>
         <?php if (!empty($dados['curriculo']['complemento'])): ?>
           <div class="col-6">
             <strong>Complemento</strong>
-            <p><?= $dados['curriculo']['complemento'] ?></p>
+            <p><?= e($dados['curriculo']['complemento']) ?></p>
           </div>
         <?php endif; ?>
       </div>
@@ -107,7 +107,7 @@ $meses = [
       <!-- Apresentação Pessoal -->
       <?php if (!empty($dados['curriculo']['apresentacaoPessoal'])): ?>
         <h5 class="mt-4 mb-2">Apresentação Pessoal</h5>
-        <p class="mb-5"><?= nl2br($dados['curriculo']['apresentacaoPessoal']) ?></p>
+        <p class="mb-5"><?= nl2br(e($dados['curriculo']['apresentacaoPessoal'])) ?></p>
       <?php endif; ?>
 
       <!-- Escolaridade -->
@@ -118,11 +118,11 @@ $meses = [
           <div class="card-body">
             <div class="d-flex justify-content-between flex-column flex-md-row">
               <div>
-                <h5 class="card-title mb-1"><?= $escolaridade['nome_escolaridade'] ?></h5>
-                <p class="text-muted mb-1"><?= $escolaridade['instituicao'] ?></p>
+                <h5 class="card-title mb-1"><?= e($escolaridade['nome_escolaridade']) ?></h5>
+                <p class="text-muted mb-1"><?= e($escolaridade['instituicao']) ?></p>
                 <small class="text-muted">
-                  <?= $meses[(int)$escolaridade['inicioMes']] ?>/<?= $escolaridade['inicioAno'] ?> –
-                  <?= $meses[(int)$escolaridade['fimMes']] ?>/<?= $escolaridade['fimAno'] ?>
+                  <?= $meses[(int)$escolaridade['inicioMes']] ?>/<?= e($escolaridade['inicioAno']) ?> –
+                  <?= $meses[(int)$escolaridade['fimMes']] ?>/<?= e($escolaridade['fimAno']) ?>
                 </small>
               </div>
             </div>
@@ -138,12 +138,12 @@ $meses = [
           <div class="card-body">
             <div class="d-flex justify-content-between flex-column flex-md-row">
               <div>
-                <h5 class="card-title mb-1"><?= $experiencias['nome_cargo'] ?></h5>
-                <p class="text-muted mb-1"><?= $experiencias['estabelecimento'] ?></p>
+                <h5 class="card-title mb-1"><?= e($experiencias['nome_cargo']) ?></h5>
+                <p class="text-muted mb-1"><?= e($experiencias['estabelecimento']) ?></p>
                 <small class="text-muted">
-                  <?= $meses[(int)$experiencias['inicioMes']] ?>/<?= $experiencias['inicioAno'] ?> –
+                  <?= $meses[(int)$experiencias['inicioMes']] ?>/<?= e($experiencias['inicioAno']) ?> –
                   <?php if (!empty($experiencias['fimMes']) && !empty($experiencias['fimAno'])): ?>
-                    <?= $meses[(int)$experiencias['fimMes']] ?>/<?= $experiencias['fimAno'] ?>
+                    <?= $meses[(int)$experiencias['fimMes']] ?>/<?= e($experiencias['fimAno']) ?>
                   <?php else: ?>
                     Atual
                   <?php endif; ?>
@@ -162,10 +162,10 @@ $meses = [
           <div class="card-body">
             <div class="d-flex justify-content-between flex-column flex-md-row">
               <div>
-                <h5 class="card-title mb-1"><?= $qualificacao['descricao'] ?></h5>
-                <p class="text-muted mb-1"><?= $qualificacao['estabelecimento'] ?></p>
+                <h5 class="card-title mb-1"><?= e($qualificacao['descricao']) ?></h5>
+                <p class="text-muted mb-1"><?= e($qualificacao['estabelecimento']) ?></p>
                 <small class="text-muted">
-                  <?= $meses[(int)$qualificacao['mes']] ?>/<?= $qualificacao['ano'] ?>
+                  <?= $meses[(int)$qualificacao['mes']] ?>/<?= e($qualificacao['ano']) ?>
                 </small>
               </div>
             </div>

@@ -1,0 +1,35 @@
+# Ambiente local: docker compose up --build  ->  http://localhost:8080
+services:
+  app:
+    build: .
+    ports:
+      - '8080:10000'
+    environment:
+      BASEURL: http://localhost:8080/
+      DB_HOST: banco
+      DB_PORT: 4000
+      DB_DATABASE: empregamur
+      DB_USER: root
+      DB_PASSWORD: ''
+    depends_on:
+      importar-banco:
+        condition: service_completed_successfully
+
+  banco:
+    image: pingcap/tidb:v8.5.1
+
+  importar-banco:
+    image: mysql:8.0
+    depends_on:
+      - banco
+    volumes:
+      - ./app/Config:/sql:ro
+    entrypoint:
+      - bash
+      - -c
+      - |
+        until mysql -hbanco -P4000 -uroot -e 'SELECT 1' >/dev/null 2>&1; do sleep 1; done
+        if mysql -hbanco -P4000 -uroot -e 'SELECT 1 FROM empregamur.usuario LIMIT 1' >/dev/null 2>&1; then exit 0; fi
+        for arquivo in empregamur inserts demo; do
+          mysql -hbanco -P4000 -uroot --default-character-set=utf8mb4 < /sql/$$arquivo.sql || exit 1
+        done

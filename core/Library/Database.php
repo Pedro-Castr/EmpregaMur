@@ -9,6 +9,7 @@ use Exception;
 class Database 
 {
     private $conexao;
+    private static $conexaoCompartilhada = null;
     private static $dbdrive  = "";
     private static $host     = "";
     private static $port     = "";
@@ -80,39 +81,50 @@ class Database
     private function getDB()      {return self::$db;}
 
     /**
-     * connect
+     * connect - Reaproveita a mesma conexão durante a requisição
      *
      * @return object
      */
     public  function connect()
     { 
-        try {
-            if ( $this->getDBDrive() == 'mysql' ) {            // MySQL
+        if (self::$conexaoCompartilhada === null) {
+            try {
+                if ( $this->getDBDrive() == 'mysql' ) {            // MySQL / TiDB
 
-                $this->conexao = new PDO(
-                                            $this->getDBDrive().":host=".$this->getHost().";port=".$this->getPort().";dbname=".$this->getDB(), 
-                                            $this->getUser(), 
-                                            $this->getPassword(), 
-                                            [PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"]
-                                        );
+                    $opcoes = [PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4"];
 
-            } else if ( $this->getDBDrive() == 'sqlsrv' ) {    // SQL Server
+                    // Bancos na nuvem (como o TiDB Cloud) exigem conexão criptografada
+                    if (!empty($_ENV['DB_SSL_CA'])) {
+                        $opcoes[PDO::MYSQL_ATTR_SSL_CA] = $_ENV['DB_SSL_CA'];
+                    }
 
-                $this->conexao = new PDO(
-                                            $this->getDBDrive().":Server=".$this->getHost().",".$this->getPort().";DataBase=".$this->getDB(), 
-                                            $this->getUser(), 
-                                            $this->getPassword(), 
-                                            [PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"]
-                                        );
+                    self::$conexaoCompartilhada = new PDO(
+                        $this->getDBDrive().":host=".$this->getHost().";port=".$this->getPort().";dbname=".$this->getDB(), 
+                        $this->getUser(), 
+                        $this->getPassword(), 
+                        $opcoes
+                    );
 
+                } else if ( $this->getDBDrive() == 'sqlsrv' ) {    // SQL Server
+
+                    self::$conexaoCompartilhada = new PDO(
+                        $this->getDBDrive().":Server=".$this->getHost().",".$this->getPort().";DataBase=".$this->getDB(), 
+                        $this->getUser(), 
+                        $this->getPassword()
+                    );
+
+                }
+
+                self::$conexaoCompartilhada->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+            } catch (PDOException $i) {
+                error_log("Erro de conexão com o banco: " . $i->getMessage());
+                http_response_code(500);
+                die("Não foi possível conectar ao banco de dados. Tente novamente em instantes.");
             }
-
-            $this->conexao->setAttribute(PDO::ATTR_ERRMODE, $this->conexao::ERRMODE_EXCEPTION);
-
-        } catch (PDOException $i) {
-            //se houver exceçao, exibe
-            die("Erro: <code>" . $i->getMessage() . "</code>");
         }
+
+        $this->conexao = self::$conexaoCompartilhada;
 
         return ($this->conexao);
         
@@ -143,7 +155,6 @@ class Database
         $query->execute( $params );
         $rs = $query;
         
-        self::__destruct();
         
         return $rs;
         
@@ -165,15 +176,13 @@ class Database
             
             $rs      = $conexao->lastInsertId(); // or die(print_r($query->errorInfo(), true));
             
-            self::__destruct();
             
             return $rs;
 
         } catch (Exception $e) {
-            var_dump($sql);
-            print_r($query->debugDumpParams());
-            var_dump($params);
-            echo 'Exceção capturada: '.  $e->getMessage(); exit;
+            error_log($e->getMessage());
+            http_response_code(500);
+            exit('Erro ao inserir dados.');
         }     
     }
 
@@ -191,12 +200,13 @@ class Database
             $query->execute($params);
             
             $rs = $query->rowCount();// or die(print_r($query->errorInfo(), true));
-            self::__destruct();            
             
             return $rs;
 
         } catch (Exception $e) {
-            echo 'Exceção capturada: '.  $e->getMessage(); exit;
+            error_log($e->getMessage());
+            http_response_code(500);
+            exit('Erro ao atualizar dados.');
         }  
     }
 
@@ -217,10 +227,10 @@ class Database
             $rs = $query->rowCount(); 
             
         } catch (Exception $exc) {
-            echo "Erro ao Excluir Registro, favor entrar em contato com Suporte Tenico" . $exc->getTraceAsString();
+            error_log($exc->getMessage());
+            echo "Erro ao excluir registro.";
         }
 
-        self::__destruct();
         
         if ($rs == array()) {
             return false;
@@ -671,6 +681,21 @@ class Database
     }
 
     /**
+     * validaColunas - Garante que as chaves do array são nomes de coluna válidos
+     *
+     * @param array $data
+     * @return void
+     */
+    private function validaColunas(array $data)
+    {
+        foreach (array_keys($data) as $coluna) {
+            if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string)$coluna)) {
+                throw new Exception("Nome de coluna inválido");
+            }
+        }
+    }
+
+    /**
      * insert
      *
      * @param array $data 
@@ -679,6 +704,7 @@ class Database
     public function insert(array $data)
     {
         try {
+            $this->validaColunas($data);
             $columns = implode(", ", array_keys($data));
             $placeHolders = ":" . implode(", :", array_keys($data));
             $sql = "INSERT INTO {$this->table} ($columns) VALUES ($placeHolders)";
@@ -708,6 +734,7 @@ class Database
     public function update(array $data)
     {
         try {
+            $this->validaColunas($data);
             $fields = implode(" = ?, ", array_keys($data)) . " = ?";
             $sql    = "UPDATE {$this->table} SET {$fields} {$this->where}";
             $updData = array_merge(array_values($data), $this->params);

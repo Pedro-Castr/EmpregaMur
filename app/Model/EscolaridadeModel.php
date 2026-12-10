@@ -8,6 +8,18 @@ class EscolaridadeModel extends ModelMain
 {
     protected $table = "curriculum_escolaridade";
     protected $primaryKey = "curriculum_escolaridade_id";
+    protected $campos = [
+        "curriculum_escolaridade_id",
+        "curriculum_id",
+        "inicioMes",
+        "inicioAno",
+        "fimMes",
+        "fimAno",
+        "descricao",
+        "instituicao",
+        "cidade_id",
+        "escolaridade_id",
+    ];
 
     public $validationRules = [
         "inicioMes" => [

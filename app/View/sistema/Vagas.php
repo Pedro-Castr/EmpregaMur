@@ -16,7 +16,7 @@ $aVinculo  = ["1" => "CLT", "2" => "PJ", "3" => "Estágio"];
 
       <!-- Barra de busca -->
       <div class="input-group w-75 mx-auto mb-3">
-        <input type="text" name="pesquisa" placeholder="Buscar vagas..." value="<?= $dados['pesquisa'] ?>" class="form-control" />
+        <input type="text" name="pesquisa" placeholder="Buscar vagas..." value="<?= e($dados['pesquisa']) ?>" class="form-control" />
         <button type="submit" class="btn btn-primary btn-sm px-4">
           <i class="bi bi-search"></i>
         </button>
@@ -83,17 +83,17 @@ $aVinculo  = ["1" => "CLT", "2" => "PJ", "3" => "Estágio"];
                   <div class="card-body">
                     <!-- Foto + nome do estabelecimento -->
                     <div class="d-flex align-items-center mb-3">
-                      <img src="<?= baseUrl() . 'fotoPJ.php?id=' . $value['estabelecimento_id'] ?? baseUrl() . "assets/img/default-profile.png" ?>"
+                      <img src="<?= baseUrl() . (!empty($value['foto_estabelecimento']) ? 'fotoPJ.php?id=' . $value['estabelecimento_id'] : 'assets/img/default-profile.png') ?>"
                         class="rounded-circle me-3 shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
 
                       <div>
-                        <h5 class="card-title mb-0"><?= $value['descricao'] ?></h5>
-                        <p class="text-muted small mb-0"><?= $value['nome_estabelecimento'] ?></p>
+                        <h5 class="card-title mb-0"><?= e($value['descricao']) ?></h5>
+                        <p class="text-muted small mb-0"><?= e($value['nome_estabelecimento']) ?></p>
                       </div>
                     </div>
 
                     <!-- Descrição da vaga -->
-                    <p class="card-text"><?= $value['sobreaVaga'] ?></p>
+                    <p class="card-text"><?= e($value['sobreaVaga']) ?></p>
                     <span class="badge bg-primary me-2"><?= $aModalidade[$value['modalidade']] ?></span>
                     <span class="badge bg-success"><?= $aVinculo[$value['vinculo']] ?></span>
                   </div>
@@ -104,7 +104,7 @@ $aVinculo  = ["1" => "CLT", "2" => "PJ", "3" => "Estágio"];
                         <button type="button" class="btn btn-sm btn-success" disabled>Já Candidatado</button>
                       <?php else: ?>
                         <button type="button" class="btn btn-sm btn-outline-success"
-                          onclick="confirmarCandidatura(<?= $value['vaga_id'] ?>, <?= $dados['curriculum_id'] ?>)">
+                          onclick="confirmarCandidatura(<?= $value['vaga_id'] ?>, <?= $dados['curriculum_id'] ?? 0 ?>)">
                           Candidatar a Vaga
                         </button>
                       <?php endif; ?>

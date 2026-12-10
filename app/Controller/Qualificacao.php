@@ -18,6 +18,12 @@ class Qualificacao extends ControllerMain
 
     public function form($action, $id)
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
+        if ($action == "update") {
+            $this->exigeDono($this->model->getById($id), 'curriculum_id', $meuCurriculo['curriculum_id']);
+        }
+
         $curriculoModel = new CurriculoModel();
         $pessoaFisicaId = Session::get("pessoa_fisica_id");
         $curriculo = $curriculoModel->getByPessoaFisicaId($pessoaFisicaId);
@@ -37,7 +43,11 @@ class Qualificacao extends ControllerMain
      */
     public function insert()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $post['curriculum_id'] = $meuCurriculo['curriculum_id'];
+        unset($post['curriculum_qualificacao_id']);
 
         if (Validator::make($post, $this->model->validationRules)) {
             Session::set('inputs', $post);
@@ -64,11 +74,15 @@ class Qualificacao extends ControllerMain
      */
     public function update()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['curriculum_qualificacao_id'] ?? 0), 'curriculum_id', $meuCurriculo['curriculum_id']);
+        $post['curriculum_id'] = $meuCurriculo['curriculum_id'];
 
         if (Validator::make($post, $this->model->validationRules)) {
             Session::set('inputs', $post);
-            return Redirect::page($this->controller . "/form/update/" . $post['curriculum_escolaridade_id']);
+            return Redirect::page($this->controller . "/form/update/" . $post['curriculum_qualificacao_id']);
         } else {
 
             if ($this->model->update($post)) {
@@ -76,7 +90,7 @@ class Qualificacao extends ControllerMain
                     "toast" => ["tipo" => "success", "mensagem" => "Qualificação alterada com sucesso"]
                 ]);
             } else {
-                return Redirect::page($this->controller . "/form/update/" . $post['curriculum_escolaridade_id']);
+                return Redirect::page($this->controller . "/form/update/" . $post['curriculum_qualificacao_id']);
             }
         }
     }
@@ -88,7 +102,10 @@ class Qualificacao extends ControllerMain
      */
     public function delete()
     {
+        $meuCurriculo = $this->exigeCurriculo();
+
         $post = $this->request->getPost();
+        $this->exigeDono($this->model->getById($post['curriculum_qualificacao_id'] ?? 0), 'curriculum_id', $meuCurriculo['curriculum_id']);
 
         if ($this->model->delete($post)) {
             return Redirect::page("perfil", [
