@@ -22,7 +22,7 @@ O projeto é exibido como portfólio em https://empregamur.onrender.com, sem cus
 | `app/Controller/` | Controllers |
 | `app/Model/` | Models |
 | `app/View/` | Views: `comuns/` (cabeçalho, rodapé, erros), `login/`, `sistema/` |
-| `app/Config/` | `Constants.php`, `empregamur.sql` (esquema), `inserts.sql` (dados iniciais), `demo.sql` (dados fictícios) |
+| `app/Config/` | `Constants.php`, `empregamur.sql` (esquema), `inserts.sql` (dados iniciais), `demo.sql`, `demo_extra.sql` e `demo_fotos.sql` (dados fictícios) |
 | `docker/` | Configuração do Apache e PHP, script para importar o banco na nuvem |
 | `core/Library/` | Framework: rotas, controller e model base, query builder, sessão, validação |
 | `core/Helper/` | Funções auxiliares (`baseUrl()`, `setValor()` etc.) |
@@ -51,7 +51,7 @@ O projeto é exibido como portfólio em https://empregamur.onrender.com, sem cus
 
 ## Banco de dados
 
-Ordem: `empregamur.sql`, `inserts.sql`, `demo.sql`.
+Ordem: `empregamur.sql`, `inserts.sql`, `demo.sql`, `demo_extra.sql`, `demo_fotos.sql`.
 
 O TiDB não suporta triggers, procedures nem eventos, então essa lógica está no PHP: sincronização de nome e foto nos métodos `insert`/`update` de `PerfilModel`, `CurriculoModel` e `EstabelecimentoModel`; status das vagas em `VagasModel::atualizaStatus()`.
 

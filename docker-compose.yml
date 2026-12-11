@@ -30,6 +30,6 @@ services:
       - |
         until mysql -hbanco -P4000 -uroot -e 'SELECT 1' >/dev/null 2>&1; do sleep 1; done
         if mysql -hbanco -P4000 -uroot -e 'SELECT 1 FROM empregamur.usuario LIMIT 1' >/dev/null 2>&1; then exit 0; fi
-        for arquivo in empregamur inserts demo; do
+        for arquivo in empregamur inserts demo demo_extra demo_fotos; do
           mysql -hbanco -P4000 -uroot --default-character-set=utf8mb4 < /sql/$$arquivo.sql || exit 1
         done

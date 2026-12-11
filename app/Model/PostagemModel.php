@@ -34,6 +34,7 @@ class PostagemModel extends ModelMain
                 usuario.foto_perfil, usuario.nome, usuario.estabelecimento_id, usuario.pessoa_fisica_id, curriculum.curriculum_id')
             ->join('usuario', 'postagem.usuario_id = usuario.usuario_id', 'LEFT')
             ->join('curriculum', 'usuario.pessoa_fisica_id = curriculum.pessoa_fisica_id', 'LEFT')
+            ->orderBy('postagem.data_criacao', 'DESC')
             ->findAll();
     }
 
@@ -45,6 +46,7 @@ class PostagemModel extends ModelMain
             ->join('usuario', 'postagem.usuario_id = usuario.usuario_id', 'LEFT')
             ->join('curriculum', 'usuario.pessoa_fisica_id = curriculum.pessoa_fisica_id', 'LEFT')
             ->where('usuario.usuario_id', $usuarioId)
+            ->orderBy('postagem.data_criacao', 'DESC')
             ->findAll();
     }
 }
