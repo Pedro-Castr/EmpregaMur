@@ -2,9 +2,9 @@
 
 Plataforma web de vagas de emprego com um feed de publicações, feita como projeto do curso de Análise e Desenvolvimento de Sistemas na FASM. Rodava originalmente em Windows com WAMP, com o banco administrado pelo MySQL Workbench.
 
-## Objetivo atual
+## Publicação
 
-**Colocar o sistema no ar em um link público, para exibir o projeto** (portfólio), sem custo. Decidido: aplicação no **Render** (Docker, plano gratuito) e banco no **TiDB Cloud Starter**. O código já está adaptado e testado localmente; o passo a passo da publicação está em `DEPLOY.md`.
+O projeto é exibido como portfólio em https://empregamur.onrender.com, sem custo: aplicação no **Render** (Docker, plano gratuito, configurado em `render.yaml`) e banco no **TiDB Cloud Starter**. Cada push na `main` publica uma nova versão. O banco na nuvem é importado com `bash docker/importar-banco.sh`.
 
 ## Stack
 
