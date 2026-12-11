@@ -1,34 +1,72 @@
 # 💼 EmpregaMur
 
-**EmpregaMur** é uma plataforma web voltada para a conexão entre **empresas** e **candidatos** em busca de oportunidades de emprego. O sistema permite que usuários cadastrem seus currículos e experiências, enquanto empresas podem divulgar vagas e gerenciar seus processos seletivos.
+Procurar emprego (ou procurar alguém para contratar) não precisava ser tão complicado. O **EmpregaMur** nasceu dessa ideia: um lugar simples onde quem busca uma oportunidade e quem tem uma vaga aberta conseguem se encontrar.
 
-Desenvolvido como parte do curso de Análise e Desenvolvimento de Sistemas na FASM, o projeto utiliza tecnologias amplamente aplicadas no mercado, com foco na prática e organização de código.
+Fiz este projeto durante o curso de Análise e Desenvolvimento de Sistemas na FASM. Tempos depois, voltei a ele para arrumar a casa e colocar no ar, para que qualquer pessoa possa experimentar.
 
----
+## 👉 [Experimente agora](https://empregamur.onrender.com)
 
-## 🛠️ Tecnologias Utilizadas
+Não precisa criar conta. Na tela de login, é só clicar em **Entrar como Candidato** ou **Entrar como Empresa**.
 
-| Camada | Tecnologias |
-|--------|-------------|
-| **Backend** | PHP (com microframework **AtomPHP**, desenvolvido em sala de aula) |
-| **Frontend** | HTML, CSS (via Bootstrap 5), JavaScript |
-| **Banco de Dados** | TiDB (compatível com MySQL) |
-| **Execução** | Docker (Apache + PHP 8.2) |
+> ⏳ O site usa um plano gratuito de hospedagem e "cochila" quando fica um tempo sem visitas. Se o primeiro acesso demorar cerca de um minuto, é só esperar que ele acorda.
+
+Todos os dados que você vai ver são fictícios. Se for criar uma conta, não use informações reais.
 
 ---
 
-## 🗂 Estrutura do Projeto
+## O que dá para fazer
 
-- `app/`: arquivos principais do sistema (controllers, models, views)
-- `public/`: arquivos públicos (imagens, CSS, JS)
-- `core`: arquivos relacionados ao microframework
+**Se você está procurando emprego**
+
+- Montar seu currículo, com foto, escolaridade, experiências e cursos
+- Procurar vagas e filtrar por tipo de contrato (CLT, PJ ou estágio) e modalidade (presencial, semipresencial ou remoto)
+- Se candidatar com um clique
+
+**Se você está contratando**
+
+- Criar o perfil da sua empresa
+- Publicar vagas e definir até quando ficam abertas
+- Ver quem se candidatou, abrir o currículo e chamar a pessoa por e-mail ou WhatsApp
+
+**E para todo mundo**
+
+Há um feed onde candidatos e empresas publicam novidades, com texto e imagem.
 
 ---
 
-## ▶️ Como rodar
+## Como foi feito
+
+| Parte          | Tecnologia                                                              |
+| -------------- | ----------------------------------------------------------------------- |
+| Back-end       | PHP 8.2, com o microframework **AtomPHP**, desenvolvido em sala de aula |
+| Front-end      | HTML, CSS, JavaScript e Bootstrap 5                                     |
+| Banco de dados | TiDB (compatível com MySQL)                                             |
+| Hospedagem     | Docker no Render, com o banco no TiDB Cloud                             |
+
+O projeto segue o padrão MVC:
+
+- `app/`: o sistema em si (controllers, models e views)
+- `core/`: o microframework
+- `public/`: o que o navegador acessa (imagens, CSS e JavaScript)
+
+### Do meu computador para a internet
+
+O EmpregaMur foi escrito para rodar no meu próprio computador, com Windows e WAMP. Publicá-lo exigiu mais do que subir os arquivos:
+
+- Ajustar nomes de arquivos que o Windows aceitava, mas o Linux não
+- Levar para o PHP a lógica que ficava em triggers e eventos do banco, que o TiDB não suporta
+- Reforçar a segurança, para que cada pessoa só consiga mexer no que é dela
+
+---
+
+## Quer rodar aí?
+
+Você só precisa do Docker:
 
 ```bash
+git clone https://github.com/Pedro-Castr/EmpregaMur.git
+cd EmpregaMur
 docker compose up --build
 ```
 
-Acesse http://localhost:8080. Para publicar na internet, veja o [DEPLOY.md](DEPLOY.md).
+Depois é só abrir http://localhost:8080. O banco já vem com os dados de demonstração.
